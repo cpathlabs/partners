@@ -14,11 +14,10 @@ const app2 = initializeApp(CFG.firebase, "creator");
 const auth2 = getAuth(app2);
 
 const DOMAIN = CFG.usernameDomain;
-const ADMIN_EMAIL = "admin@" + DOMAIN;
 const $ = s => document.querySelector(s);
 const toEmail = u => u.trim().toLowerCase() + "@" + DOMAIN;
 const validUser = u => /^[a-z0-9._-]{3,30}$/.test(u);
-const VIEWS = ["vLoading","vLogin","vSetup","vNoAccess","vPw","vMenu","vAdmin"];
+const VIEWS = ["vLoading","vLogin","vNoAccess","vPw","vMenu","vAdmin"];
 let me = null, lastView = "vMenu";
 function show(v){ VIEWS.forEach(x => $("#"+x).hidden = x !== v); if(v==="vMenu"||v==="vAdmin") lastView=v; window.scrollTo(0,0); }
 function msg(el, text, kind){ el.hidden = !text; el.textContent = text||""; el.className = "msg " + (kind||"err"); }
@@ -43,20 +42,6 @@ $("#fLogin").addEventListener("submit", async e => {
   try { await signInWithEmailAndPassword(auth, toEmail(u), $("#lPass").value); $("#lPass").value=""; }
   catch(err){ msg($("#loginErr"), errText(err)); }
   $("#lBtn").disabled = false;
-});
-$("#toSetup").onclick = () => show("vSetup");
-$("#toLogin").onclick = () => show("vLogin");
-$("#fSetup").addEventListener("submit", async e => {
-  e.preventDefault(); msg($("#setupErr"));
-  if ($("#sPass").value !== $("#sPass2").value) return msg($("#setupErr"), "The two passwords are different.");
-  try {
-    const cred = await createUserWithEmailAndPassword(auth, ADMIN_EMAIL, $("#sPass").value);
-    await setDoc(doc(db,"users",cred.user.uid), {name:$("#sName").value.trim()||"Admin", username:"admin", role:"admin", tier:"A", active:true, created:serverTimestamp()});
-    $("#sPass").value = $("#sPass2").value = "";
-    await loadSession(cred.user);
-  } catch(err){
-    msg($("#setupErr"), (err.code||"").includes("email-already-in-use") ? "The admin login already exists. Please sign in." : errText(err));
-  }
 });
 const out = () => signOut(auth);
 $("#btnOut").onclick = out; $("#noAccessOut").onclick = out;
@@ -87,11 +72,7 @@ onAuthStateChanged(auth, user => { if (user) loadSession(user); else { me = null
 async function loadSession(user){
   show("vLoading");
   try {
-    let snap = await getDoc(doc(db,"users",user.uid));
-    if (!snap.exists() && user.email === ADMIN_EMAIL) {   // finish an interrupted admin setup
-      await setDoc(doc(db,"users",user.uid), {name:"Admin", username:"admin", role:"admin", tier:"A", active:true, created:serverTimestamp()});
-      snap = await getDoc(doc(db,"users",user.uid));
-    }
+    const snap = await getDoc(doc(db,"users",user.uid));
     if (!snap.exists() || !snap.data().active) {
       $("#noAccessMsg").textContent = snap.exists() ? "Your login is switched off. Please contact your CPath Labs admin." : "This login has no access yet. Please contact your CPath Labs admin.";
       $("#who").hidden = true; return show("vNoAccess");

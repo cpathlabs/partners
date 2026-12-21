@@ -206,23 +206,6 @@
     <label class="field"><span>Password</span><input id="lPass" name="password" type="password" autocomplete="current-password" required></label>
     <button class="btn primary lg full" type="submit" id="lBtn">Sign in</button>
     <div class="alt">Forgot your password? Ask your CPath Labs admin.</div>
-    <div class="alt" id="setupLink"><button type="button" class="link" id="toSetup">First-time setup: create admin login</button></div>
-  </form>
-</section>
-
-<!-- first-time admin setup -->
-<section class="auth" id="vSetup" hidden>
-  <form class="card" id="fSetup">
-    <img src="logo.png" alt="CPath Labs">
-    <h2>Create admin login</h2>
-    <p class="sub">Do this once. The username is <b>admin</b>. Choose a strong password and keep it safe.</p>
-    <div class="msg err" id="setupErr" hidden></div>
-    <label class="field"><span>Your name</span><input id="sName" value="Admin" required></label>
-    <label class="field"><span>Username</span><input value="admin" disabled></label>
-    <label class="field"><span>Password (at least 8 characters)</span><input id="sPass" type="password" autocomplete="new-password" minlength="8" required></label>
-    <label class="field"><span>Repeat password</span><input id="sPass2" type="password" autocomplete="new-password" minlength="8" required></label>
-    <button class="btn primary lg full" type="submit">Create admin</button>
-    <div class="alt"><button type="button" class="link" id="toLogin">Back to sign in</button></div>
   </form>
 </section>
 
