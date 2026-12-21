@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>CPath Labs · Partner Test Menu</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Settings you can change ---------- */
+  :root{
+    --ink:#2b1230;        /* deep plum (dark text) */
+    --brand:#8e2283;      /* CPath purple (from logo) */
+    --brand-2:#f6e9f4;    /* light purple */
+    --accent:#e2231a;     /* CPath red (logo dots) */
+    --bg:#f7f6f8;
+    --card:#ffffff;
+    --line:#ebe6ec;
+    --muted:#6e6472;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+  /* Header */
+  .topbar{background:#fff;border-bottom:1px solid var(--line)}
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:72px}
+  .topbar img{height:46px;width:auto;display:block}
+  .topbar .pill{font-size:12px;font-weight:700;color:var(--brand);background:var(--brand-2);padding:6px 12px;border-radius:999px;letter-spacing:.02em}
+  header.hero{background:linear-gradient(120deg,#5a1355 0%,#8e2283 55%,#a8389a 100%);color:#fff;position:relative;overflow:hidden}
+  header.hero::after{content:"";position:absolute;right:-80px;top:-120px;width:380px;height:380px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,.14),rgba(255,255,255,0) 70%)}
+  header.hero::before{content:"";position:absolute;right:120px;bottom:-60px;width:160px;height:160px;border-radius:50%;
+    background:radial-gradient(circle,rgba(226,35,26,.35),rgba(226,35,26,0) 70%)}
+  .hero .wrap{position:relative;z-index:1;padding-top:30px;padding-bottom:32px}
+  .hero h1{margin:0 0 6px;font-size:clamp(26px,4vw,38px);letter-spacing:-1px;line-height:1.1;font-weight:800}
+  .hero p{margin:0;color:#f1dcee;max-width:640px}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:8px 14px;font-size:13px;color:#f6e6f3}
+  .stat b{color:#fff;font-size:16px;margin-right:4px}
+
+  /* Toolbar */
+  .toolbar{position:sticky;top:0;z-index:20;background:rgba(246,248,247,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .toolbar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:12px;padding-bottom:12px}
+  .search{flex:1 1 220px;position:relative}
+  .search input{width:100%;height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 40px 0 42px;font:inherit;font-size:15px;background:#fff;color:var(--ink);outline:none;transition:border-color .15s}
+  .search input:focus{border-color:var(--brand)}
+  .search svg{position:absolute;left:14px;top:13px;color:var(--muted)}
+  .search .clear{position:absolute;right:8px;top:8px;width:28px;height:28px;border:0;border-radius:8px;background:var(--bg);color:var(--muted);cursor:pointer;display:none;font-size:16px}
+  .seg{display:inline-flex;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+  .seg button{border:0;background:transparent;font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);padding:0 12px;height:34px;border-radius:9px;cursor:pointer;white-space:nowrap}
+  .seg button .n{font-weight:500;opacity:.7;margin-left:4px;font-size:12px}
+  .seg button.on{background:var(--ink);color:#fff}
+  mark{background:#fbe3f6}
+  .seg.tier button.on{background:var(--brand)}
+  .tier-label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
+  .tier-box{display:flex;align-items:center;gap:6px}
+  select.sort{height:40px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);background:#fff;cursor:pointer}
+  .locked{display:inline-flex;align-items:center;gap:8px;background:var(--brand-2);color:var(--brand);border-radius:10px;padding:8px 12px;font-weight:700;font-size:13.5px}
+
+  /* List */
+  main{padding:18px 0 60px}
+  .meta{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px;margin:4px 2px 12px}
+  .list{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .row{display:grid;grid-template-columns:110px 1fr 100px 130px 150px;gap:14px;align-items:center;padding:14px 18px;border-top:1px solid var(--line)}
+  .row.all{grid-template-columns:110px 1fr 90px 90px 90px 90px 150px}
+  .row:first-child{border-top:0}
+  .row.head{background:#fafcfb;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding-top:11px;padding-bottom:11px;position:sticky}
+  .code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;color:var(--muted);word-break:break-all}
+  .name{font-weight:600;font-size:14.5px}
+  .tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:6px;margin-left:6px;vertical-align:2px}
+  .tag.P{background:#fff1e7;color:#b8571f}
+  .tag.K{background:#eef0ff;color:#4b52b8}
+  .inc{margin-top:5px;font-size:12.5px;color:var(--muted)}
+  .inc button{border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--brand);cursor:pointer}
+  .inc .txt{display:none;margin-top:4px;line-height:1.5}
+  .inc.open .txt{display:block}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .mrp{color:var(--muted);font-size:13.5px}
+  .mrp s{text-decoration-color:rgba(94,113,119,.6)}
+  .price{font-weight:800;font-size:17px;color:var(--ink)}
+  .off{display:block;font-size:11.5px;font-weight:700;color:var(--brand)}
+  .pcell{font-weight:700;font-size:14.5px}
+  .pcell.sel{color:var(--brand)}
+  .actions{display:flex;gap:6px;justify-content:flex-end}
+  .btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:9px;font:inherit;font-size:12.5px;font-weight:700;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;white-space:nowrap}
+  .btn:hover{border-color:var(--brand)}
+  .btn.report{background:var(--ink);border-color:var(--ink);color:#fff}
+  .btn.report{background:var(--brand);border-color:var(--brand)}.btn.report:hover{background:#6f1a66;border-color:#6f1a66}
+  .btn.na{color:#9aabaf;cursor:default;border-style:dashed}
+  .btn.na:hover{border-color:var(--line)}
+  .btn.icon{width:34px;padding:0;justify-content:center}
+  .empty{padding:60px 20px;text-align:center;color:var(--muted)}
+  .empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+  .more{height:1px}
+  mark{background:#fff3b0;color:inherit;border-radius:3px;padding:0 1px}
+
+  footer{border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;padding:24px 0 40px}
+  footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13.5px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;z-index:50}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* Mobile: rows become cards */
+  @media (max-width:820px){
+    .row.head{display:none}
+    .row,.row.all{grid-template-columns:1fr auto;grid-template-areas:"name name" "code code" "prices actions";gap:6px 10px;padding:14px}
+    .c-name{grid-area:name}.c-code{grid-area:code}
+    .c-prices{grid-area:prices;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+    .c-actions{grid-area:actions;align-self:end}
+    .num{text-align:left}
+    .c-mrp,.c-price,.c-pa,.c-pb,.c-pc{display:none}
+    .mob-prices{display:flex!important}
+    .seg button{padding:0 9px}
+    .toolbar .wrap{gap:8px}
+    .toolbar{position:static}
+    .hero h1{margin-top:20px}
+  }
+  .mob-prices{display:none;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .mob-prices .ml{font-size:11px;color:var(--muted);font-weight:600;margin-right:2px}
+  @media (min-width:821px){.c-prices{display:none}}
+  /* ---------- login + admin ---------- */
+  [hidden]{display:none!important}
+  .topbar .right{display:flex;align-items:center;gap:10px}
+  .who{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  .who b{color:var(--ink)}
+  .btn.ghost{background:transparent}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{background:#6f1a66;border-color:#6f1a66}
+  .btn.danger{color:#b4231b}
+  .btn.lg{height:46px;font-size:15px;padding:0 18px;justify-content:center;border-radius:12px}
+
+  .auth{min-height:calc(100vh - 73px);display:grid;place-items:center;padding:30px 16px;
+    background:radial-gradient(1200px 500px at 80% -10%,rgba(142,34,131,.18),transparent 60%),var(--bg)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 50px -25px rgba(43,18,48,.35)}
+  .auth .card{width:100%;max-width:400px;padding:30px 28px}
+  .auth img{height:52px;display:block;margin:0 auto 14px}
+  .auth h2{margin:0 0 4px;text-align:center;font-size:22px;letter-spacing:-.4px}
+  .auth .sub{text-align:center;color:var(--muted);font-size:13.5px;margin:0 0 22px}
+  .field{display:block;margin-bottom:14px}
+  .field span{display:block;font-size:12.5px;font-weight:700;margin-bottom:6px;color:var(--ink)}
+  .field input,.field select{width:100%;height:44px;border:1.5px solid var(--line);border-radius:11px;padding:0 12px;font:inherit;font-size:15px;outline:none;background:#fff;color:var(--ink)}
+  .field input:focus,.field select:focus{border-color:var(--brand)}
+  .msg{font-size:13px;border-radius:10px;padding:10px 12px;margin:0 0 14px}
+  .msg.err{background:#fdecea;color:#9b1c14}
+  .msg.ok{background:#e9f7ef;color:#1d6b3a}
+  .auth .alt{text-align:center;margin-top:16px;font-size:13px;color:var(--muted)}
+  .link{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--brand);cursor:pointer}
+  .full{width:100%}
+  .center-msg{max-width:460px;text-align:center}
+  .center-msg h2{margin-top:0}
+
+  .admin{padding:24px 0 60px}
+  .admin h2{font-size:22px;letter-spacing:-.4px;margin:0 0 4px}
+  .admin .lead{color:var(--muted);margin:0 0 20px;font-size:14px}
+  .grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;align-items:start}
+  @media (max-width:900px){.grid2{grid-template-columns:1fr}}
+  .panel{padding:20px}
+  .panel h3{margin:0 0 4px;font-size:16px}
+  .panel .hint{color:var(--muted);font-size:12.5px;margin:0 0 14px}
+  table.users{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.users th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:8px 6px;border-bottom:1px solid var(--line)}
+  table.users td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  table.users select{height:32px;border:1.5px solid var(--line);border-radius:8px;font:inherit;font-size:13px;padding:0 6px}
+  .pill-s{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+  .pill-s.on{background:#e9f7ef;color:#1d6b3a}
+  .pill-s.off{background:#f3eef3;color:#8a7f8c}
+  .pill-s.adm{background:var(--brand-2);color:var(--brand)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stack{display:flex;flex-direction:column;gap:18px}
+  .tabsbar{display:flex;gap:8px;margin-bottom:18px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="wrap">
+    <img src="logo.png" alt="CPath Labs – Comprehensive Pathology">
+    <div class="right">
+      <span class="pill" id="pillGuest">Partner Test Menu</span>
+      <div class="who" id="who" hidden>
+        <span>Hi, <b id="whoName"></b></span>
+        <button class="btn ghost" id="btnMenu" hidden>Test menu</button>
+        <button class="btn ghost" id="btnAdmin" hidden>Admin</button>
+        <button class="btn ghost" id="btnPw">Password</button>
+        <button class="btn" id="btnOut">Sign out</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- loading -->
+<section class="auth" id="vLoading"><div class="center-msg"><p style="color:var(--muted)">Loading…</p></div></section>
+
+<!-- login -->
+<section class="auth" id="vLogin" hidden>
+  <form class="card" id="fLogin" autocomplete="on">
+    <img src="logo.png" alt="CPath Labs">
+    <h2>Partner sign in</h2>
+    <p class="sub">Sign in to see the test menu and your prices.</p>
+    <div class="msg err" id="loginErr" hidden></div>
+    <label class="field"><span>Username</span><input id="lUser" name="username" autocomplete="username" required autocapitalize="none" spellcheck="false"></label>
+    <label class="field"><span>Password</span><input id="lPass" name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn primary lg full" type="submit" id="lBtn">Sign in</button>
+    <div class="alt">Forgot your password? Ask your CPath Labs admin.</div>
+    <div class="alt" id="setupLink"><button type="button" class="link" id="toSetup">First-time setup: create admin login</button></div>
+  </form>
+</section>
+
+<!-- first-time admin setup -->
+<section class="auth" id="vSetup" hidden>
+  <form class="card" id="fSetup">
+    <img src="logo.png" alt="CPath Labs">
+    <h2>Create admin login</h2>
+    <p class="sub">Do this once. The username is <b>admin</b>. Choose a strong password and keep it safe.</p>
+    <div class="msg err" id="setupErr" hidden></div>
+    <label class="field"><span>Your name</span><input id="sName" value="Admin" required></label>
+    <label class="field"><span>Username</span><input value="admin" disabled></label>
+    <label class="field"><span>Password (at least 8 characters)</span><input id="sPass" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label class="field"><span>Repeat password</span><input id="sPass2" type="password" autocomplete="new-password" minlength="8" required></label>
+    <button class="btn primary lg full" type="submit">Create admin</button>
+    <div class="alt"><button type="button" class="link" id="toLogin">Back to sign in</button></div>
+  </form>
+</section>
+
+<!-- no access -->
+<section class="auth" id="vNoAccess" hidden>
+  <div class="card center-msg" style="padding:30px">
+    <h2>No access</h2>
+    <p style="color:var(--muted)" id="noAccessMsg">Your login is switched off. Please contact your CPath Labs admin.</p>
+    <button class="btn primary lg" id="noAccessOut">Sign out</button>
+  </div>
+</section>
+
+<!-- change password -->
+<section class="auth" id="vPw" hidden>
+  <form class="card" id="fPw">
+    <h2>Change password</h2>
+    <p class="sub">Enter your current password, then the new one.</p>
+    <div class="msg" id="pwMsg" hidden></div>
+    <label class="field"><span>Current password</span><input id="pOld" type="password" autocomplete="current-password" required></label>
+    <label class="field"><span>New password (at least 8 characters)</span><input id="pNew" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label class="field"><span>Repeat new password</span><input id="pNew2" type="password" autocomplete="new-password" minlength="8" required></label>
+    <button class="btn primary lg full" type="submit">Save new password</button>
+    <div class="alt"><button type="button" class="link" id="pwBack">Back</button></div>
+  </form>
+</section>
+
+<!-- test menu -->
+<div id="vMenu" hidden>
+  <header class="hero">
+    <div class="wrap">
+      <h1>Test menu &amp; partner prices</h1>
+      <p>Search any test, profile or package. Check the price, see what's included, and open a sample report.</p>
+      <div class="stats" id="stats"></div>
+    </div>
+  </header>
+  <div class="toolbar">
+    <div class="wrap">
+      <div class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search test name or code…" autocomplete="off">
+        <button class="clear" id="clear" aria-label="Clear search">×</button>
+      </div>
+      <div class="seg" id="types"></div>
+      <div class="tier-box" id="tierBox"></div>
+      <select class="sort" id="sort" aria-label="Sort">
+        <option value="list">Sort: List order</option>
+        <option value="az">Sort: Name A–Z</option>
+        <option value="low">Sort: Price low → high</option>
+        <option value="high">Sort: Price high → low</option>
+      </select>
+    </div>
+  </div>
+  <main>
+    <div class="wrap">
+      <div class="meta"><span id="count"></span><span id="note"></span></div>
+      <div class="list" id="list"></div>
+      <div class="more" id="more"></div>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <span id="contact">CPath Labs · For partner use only</span>
+      <span id="updated"></span>
+    </div>
+  </footer>
+</div>
+
+<!-- admin -->
+<div id="vAdmin" hidden>
+  <section class="admin">
+    <div class="wrap">
+      <h2>Admin</h2>
+      <p class="lead">Add marketers, choose which price list each one sees, and switch logins off.</p>
+      <div class="grid2">
+        <div class="card panel">
+          <h3>Logins</h3>
+          <p class="hint">Changes apply the next time the person opens the page.</p>
+          <div class="msg" id="usersMsg" hidden></div>
+          <div style="overflow-x:auto"><table class="users" id="usersTable"></table></div>
+        </div>
+        <div class="stack">
+          <form class="card panel" id="fAdd" autocomplete="off">
+            <h3>Add a login</h3>
+            <p class="hint">Give the person their username and password. They can change the password after signing in.</p>
+            <div class="msg" id="addMsg" hidden></div>
+            <label class="field"><span>Name</span><input id="aName" required placeholder="e.g. Ravi Kumar"></label>
+            <label class="field"><span>Username</span><input id="aUser" required placeholder="e.g. ravi" autocapitalize="none" spellcheck="false"></label>
+            <label class="field"><span>Password (at least 8 characters)</span><input id="aPass" type="text" minlength="8" required autocomplete="off"></label>
+            <div class="row2">
+              <label class="field"><span>Price list</span>
+                <select id="aTier"><option>A</option><option>B</option><option>C</option></select></label>
+              <label class="field"><span>Role</span>
+                <select id="aRole"><option value="marketer">Marketer</option><option value="admin">Admin (sees all)</option></select></label>
+            </div>
+            <button class="btn primary lg full" type="submit" id="aBtn">Add login</button>
+          </form>
+          <div class="card panel">
+            <h3>Price data</h3>
+            <p class="hint" id="priceInfo">Upload the price file to update all three price lists.</p>
+            <div class="msg" id="priceMsg" hidden></div>
+            <label class="field"><span>Price file (.json)</span><input type="file" id="priceFile" accept=".json,application/json"></label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="data/reports.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
