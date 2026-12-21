@@ -191,7 +191,7 @@
         <span>Hi, <b id="whoName"></b></span>
         <button class="btn ghost" id="btnMenu" hidden>Test menu</button>
         <button class="btn ghost" id="btnAdmin" hidden>Admin</button>
-        <button class="btn ghost" id="btnPw">Password</button>
+        <button class="btn ghost" id="btnPw">Change password</button>
         <button class="btn" id="btnOut">Sign out</button>
       </div>
     </div>
@@ -227,14 +227,14 @@
 <!-- change password -->
 <section class="auth" id="vPw" hidden>
   <form class="card" id="fPw">
-    <h2>Change password</h2>
-    <p class="sub">Enter your current password, then the new one.</p>
+    <h2 id="pwTitle">Change password</h2>
+    <p class="sub" id="pwSub">Enter your current password, then the new one.</p>
     <div class="msg" id="pwMsg" hidden></div>
-    <label class="field"><span>Current password</span><input id="pOld" type="password" autocomplete="current-password" required></label>
+    <label class="field"><span id="pOldLbl">Current password</span><input id="pOld" type="password" autocomplete="current-password" required></label>
     <label class="field"><span>New password (at least 8 characters)</span><input id="pNew" type="password" autocomplete="new-password" minlength="8" required></label>
     <label class="field"><span>Repeat new password</span><input id="pNew2" type="password" autocomplete="new-password" minlength="8" required></label>
     <button class="btn primary lg full" type="submit">Save new password</button>
-    <div class="alt"><button type="button" class="link" id="pwBack">Back</button></div>
+    <div class="alt"><button type="button" class="link" id="pwBack">Back</button><button type="button" class="link" id="pwOut" hidden>Sign out</button></div>
   </form>
 </section>
 
@@ -296,7 +296,7 @@
         <div class="stack">
           <form class="card panel" id="fAdd" autocomplete="off">
             <h3>Add a login</h3>
-            <p class="hint">Give the person their username and password. They can change the password after signing in.</p>
+            <p class="hint">Give the person their username and this first password. When they sign in the first time, they must set their own password.</p>
             <div class="msg" id="addMsg" hidden></div>
             <label class="field"><span>Name</span><input id="aName" required placeholder="e.g. Ravi Kumar"></label>
             <label class="field"><span>Username</span><input id="aUser" required placeholder="e.g. ravi" autocapitalize="none" spellcheck="false"></label>

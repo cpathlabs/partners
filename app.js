@@ -47,16 +47,32 @@ const out = () => signOut(auth);
 $("#btnOut").onclick = out; $("#noAccessOut").onclick = out;
 $("#btnAdmin").onclick = () => { show("vAdmin"); navButtons(); loadUsers(); loadPriceInfo(); };
 $("#btnMenu").onclick = () => { show("vMenu"); navButtons(); };
-$("#btnPw").onclick = () => { msg($("#pwMsg")); show("vPw"); };
+function openPw(first){
+  msg($("#pwMsg"));
+  $("#pwTitle").textContent = first ? "Set your own password" : "Change password";
+  $("#pwSub").textContent = first
+    ? "Welcome! For your safety, please replace the password you were given with your own before you continue."
+    : "Enter your current password, then the new one.";
+  $("#pwBack").hidden = !!first;
+  $("#pwOut").hidden = !first;
+  show("vPw");
+}
+$("#btnPw").onclick = () => openPw(false);
 $("#pwBack").onclick = () => { show(lastView); navButtons(); };
+$("#pwOut").onclick = () => signOut(auth);
 $("#fPw").addEventListener("submit", async e => {
   e.preventDefault(); msg($("#pwMsg"));
   if ($("#pNew").value !== $("#pNew2").value) return msg($("#pwMsg"), "The two new passwords are different.");
+  if ($("#pNew").value === $("#pOld").value) return msg($("#pwMsg"), "Please choose a new password that is different from the current one.");
   try {
     const u = auth.currentUser;
     await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, $("#pOld").value));
     await updatePassword(u, $("#pNew").value);
     ["#pOld","#pNew","#pNew2"].forEach(s => $(s).value = "");
+    if (me && me.mustChange) {          // first sign-in: continue to the test menu
+      await updateDoc(doc(db,"users",me.uid), {mustChange:false});
+      me.mustChange = false; toast("Password saved"); await openMenu(); return;
+    }
     msg($("#pwMsg"), "Password changed.", "ok");
   } catch(err){ msg($("#pwMsg"), errText(err)); }
 });
@@ -80,9 +96,15 @@ async function loadSession(user){
     me = {uid:user.uid, ...snap.data()};
     $("#whoName").textContent = me.name || me.username;
     $("#who").hidden = false; $("#pillGuest").hidden = true;
-    await loadPrices();
-    show("vMenu"); navButtons();
+    if (me.mustChange) { $("#btnPw").hidden = true; return openPw(true); }
+    await openMenu();
   } catch(err){ $("#noAccessMsg").textContent = errText(err); $("#who").hidden = true; show("vNoAccess"); }
+}
+
+async function openMenu(){
+  $("#btnPw").hidden = false;
+  await loadPrices();
+  show("vMenu"); navButtons();
 }
 
 /* ---------- prices ---------- */
@@ -253,8 +275,8 @@ $("#fAdd").addEventListener("submit", async e => {
     const uid = cred.user.uid; await signOut(auth2);
     const role = $("#aRole").value;
     await setDoc(doc(db,"users",uid), {name:$("#aName").value.trim(), username:u, role, tier: role==="admin" ? "A" : $("#aTier").value,
-      active:true, created:serverTimestamp(), createdBy:me.username});
-    msg($("#addMsg"), `Login added. Username: ${u}`, "ok");
+      active:true, mustChange:true, created:serverTimestamp(), createdBy:me.username});
+    msg($("#addMsg"), `Login added. Username: ${u}. They will be asked to set their own password the first time they sign in.`, "ok");
     $("#fAdd").reset(); $("#aTier").disabled = false; loadUsers();
   } catch(err){ msg($("#addMsg"), errText(err)); }
   $("#aBtn").disabled = false;
