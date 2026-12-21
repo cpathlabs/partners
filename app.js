@@ -2,7 +2,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
   signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, getDocs, collection, serverTimestamp }
+import { getFirestore, doc, getDoc, setDoc, updateDoc, getDocs, collection, serverTimestamp, deleteDoc }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const CFG = window.APP_CONFIG;
@@ -26,7 +26,7 @@ function errText(e){
   const c = (e && e.code) || "";
   if (c.includes("invalid-credential") || c.includes("wrong-password") || c.includes("user-not-found")) return "Wrong username or password.";
   if (c.includes("too-many-requests")) return "Too many tries. Please wait a few minutes and try again.";
-  if (c.includes("email-already-in-use")) return "That username is already taken.";
+  if (c.includes("email-already-in-use")) return "That username is already taken (deleted logins keep their username). Please choose another.";
   if (c.includes("weak-password")) return "Password is too weak. Use at least 8 characters.";
   if (c.includes("permission-denied")) return "You don't have permission for this.";
   if (c.includes("network")) return "No internet connection. Please try again.";
@@ -204,13 +204,18 @@ async function loadUsers(){
   try {
     const snap = await getDocs(collection(db,"users"));
     const list = snap.docs.map(d=>({uid:d.id,...d.data()})).sort((a,b)=>(a.role===b.role?0:a.role==="admin"?-1:1)||String(a.username).localeCompare(b.username));
+    const st = {total:list.length, on:0, off:0, admin:0, A:0, B:0, C:0};
+    list.forEach(u => { u.active ? st.on++ : st.off++; if (u.role==="admin") st.admin++; else if (u.active) st[u.tier]++; });
+    $("#userStats").innerHTML = [["Total logins",st.total],["Active",st.on],["Switched off",st.off],["Admins",st.admin],
+      ["Price A",st.A],["Price B",st.B],["Price C",st.C]].map(([k,v])=>`<div class="s"><b>${v}</b>${k}</div>`).join("");
     $("#usersTable").innerHTML = `<tr><th>Name</th><th>Username</th><th>Sees</th><th>Status</th><th></th></tr>` + list.map(u=>{
       const self = u.uid === me.uid;
       const sees = u.role==="admin" ? `<span class="pill-s adm">All prices (admin)</span>`
         : `<select data-tier-for="${u.uid}">${["A","B","C"].map(t=>`<option ${t===u.tier?"selected":""}>${t}</option>`).join("")}</select>`;
       const status = u.active ? `<span class="pill-s on">Active</span>` : `<span class="pill-s off">Off</span>`;
       const act = self ? `<span style="color:var(--muted);font-size:12px">You</span>`
-        : `<button class="btn ${u.active?"danger":""}" data-toggle="${u.uid}" data-active="${u.active?1:0}">${u.active?"Switch off":"Switch on"}</button>`;
+        : `<div class="acts"><button class="btn" data-toggle="${u.uid}" data-active="${u.active?1:0}">${u.active?"Switch off":"Switch on"}</button>`+
+          `<button class="btn del" data-del="${u.uid}" data-name="${esc(u.username||"")}">Delete</button></div>`;
       return `<tr><td>${esc(u.name||"")}</td><td><code>${esc(u.username||"")}</code></td><td>${sees}</td><td>${status}</td><td style="text-align:right">${act}</td></tr>`;
     }).join("");
   } catch(err){ msg($("#usersMsg"), errText(err)); }
@@ -221,6 +226,17 @@ $("#usersTable").addEventListener("change", async e => {
   catch(err){ msg($("#usersMsg"), errText(err)); }
 });
 $("#usersTable").addEventListener("click", async e => {
+  const d = e.target.closest("[data-del]");
+  if (d) {
+    if (!d.classList.contains("confirm")) {   // first click asks, second click deletes
+      d.classList.add("confirm"); d.textContent = "Click again to delete";
+      clearTimeout(d._t); d._t = setTimeout(()=>{ d.classList.remove("confirm"); d.textContent = "Delete"; }, 4000);
+      return;
+    }
+    try { await deleteDoc(doc(db,"users",d.dataset.del)); toast("Login " + d.dataset.name + " deleted"); loadUsers(); }
+    catch(err){ msg($("#usersMsg"), errText(err)); }
+    return;
+  }
   const b = e.target.closest("[data-toggle]"); if(!b) return;
   try { await updateDoc(doc(db,"users",b.dataset.toggle), {active: b.dataset.active !== "1"}); loadUsers(); }
   catch(err){ msg($("#usersMsg"), errText(err)); }
